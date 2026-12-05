@@ -8,7 +8,7 @@ import { chromium, type Browser } from "playwright";
 
 const START_URL = "https://discord.js.org/docs/packages/discord.js/14.28.1";
 
-const MAX_PAGES = 1000;
+const MAX_PAGES = 5000;
 const CONCURRENCY = 3;
 const REQUEST_TIMEOUT = 10000; // 10 seconds
 

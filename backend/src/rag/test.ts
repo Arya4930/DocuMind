@@ -1,21 +1,16 @@
 
-import { searchDocumentation } from "./retriever";
+import { askDocumentation } from "./query";
 
 async function main() {
-    const query = "How do I create a Discord client?";
+    const question = "How do I create a Discord client?";
 
-    const results = await searchDocumentation(query, 5);
+    const result = await askDocumentation(question);
 
-    console.log("Query:", query);
-    console.log("\nRelevant documentation:\n");
+    console.log("\nANSWER:\n");
+    console.log(result.answer);
 
-    results.forEach((result, index) => {
-        console.log(`\nResult ${index + 1}`);
-        console.log("Title:", result.title);
-        console.log("URL:", result.sourceUrl);
-        console.log("Distance:", result._distance);
-        console.log("Content:", result.text.slice(0, 500));
-    });
+    console.log("\nSOURCES:\n");
+    console.log(result.sources);
 }
 
 main().catch(console.error);
