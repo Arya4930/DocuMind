@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "crawl": "tsx src/crawler.ts"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +17,27 @@
       "onFail": "download"
     }
   },
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "@lancedb/lancedb": "^0.42.1",
+    "axios": "^1.22.0",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "domhandler": "^6.0.1",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "ollama": "^0.6.4",
+    "p-limit": "^7.3.3",
+    "playwright": "^1.65.2",
+    "tiktoken": "^1.0.22",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
 }
