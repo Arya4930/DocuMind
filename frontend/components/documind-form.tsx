@@ -4,7 +4,7 @@ import * as React from "react";
 import { AlertCircle, Globe, Loader2, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const PIPELINE_STAGES = [
   "Starting documentation crawl...",
@@ -26,8 +26,17 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+function parseUrls(rawInput: string): string[] {
+  const tokens = rawInput
+    .split(/[\s,]+/)
+    .map((token) => token.trim())
+    .filter(Boolean);
+
+  return Array.from(new Set(tokens));
+}
+
 export function DocuMindForm() {
-  const [url, setUrl] = React.useState("");
+  const [urlsInput, setUrlsInput] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [isRunning, setIsRunning] = React.useState(false);
   const timersRef = React.useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -38,20 +47,11 @@ export function DocuMindForm() {
     };
   }, []);
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isRunning) return;
-
-    const trimmedUrl = url.trim();
-    if (!isValidHttpUrl(trimmedUrl)) {
-      setError("Please enter a valid HTTP or HTTPS URL.");
-      return;
-    }
-
+  const runPipeline = (urls: string[]) => {
     setError(null);
     setIsRunning(true);
 
-    console.log("Submitted URL:", trimmedUrl);
+    console.log("Submitted URLs:", urls);
 
     timersRef.current.forEach(clearTimeout);
     timersRef.current = [];
@@ -68,51 +68,95 @@ export function DocuMindForm() {
     });
   };
 
+  const validateAndSubmit = () => {
+    if (isRunning) return;
+
+    const urls = parseUrls(urlsInput);
+    if (urls.length === 0) {
+      setError("Please enter at least one valid HTTP or HTTPS URL.");
+      return;
+    }
+
+    const invalidUrls = urls.filter((url) => !isValidHttpUrl(url));
+    if (invalidUrls.length > 0) {
+      setError(
+        invalidUrls.length === 1
+          ? `Invalid URL: ${invalidUrls[0]}. Only HTTP/HTTPS URLs are supported.`
+          : `Found ${invalidUrls.length} invalid URLs (e.g., ${invalidUrls[0]}). Only HTTP/HTTPS URLs are supported.`
+      );
+      return;
+    }
+
+    runPipeline(urls);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    validateAndSubmit();
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      validateAndSubmit();
+    }
+  };
+
+  const parsedCount = React.useMemo(() => parseUrls(urlsInput).length, [urlsInput]);
+
   return (
     <form
       onSubmit={handleSubmit}
       noValidate
       className="w-full max-w-lg space-y-3"
     >
-      <div className="flex flex-col gap-2.5 sm:flex-row">
-        <div className="relative flex-1">
+      <div className="space-y-2.5">
+        <div className="relative">
           <Globe
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+            className="pointer-events-none absolute left-3 top-3.5 size-4 text-zinc-500"
           />
-          <Input
-            type="url"
-            name="url"
-            value={url}
+          <Textarea
+            name="urls"
+            rows={3}
+            value={urlsInput}
             onChange={(e) => {
-              setUrl(e.target.value);
+              setUrlsInput(e.target.value);
               if (error) setError(null);
             }}
+            onKeyDown={handleKeyDown}
             placeholder="https://docs.example.com"
-            aria-label="Documentation URL"
+            aria-label="Documentation URLs"
             aria-invalid={Boolean(error)}
             disabled={isRunning}
-            className="h-11 border-zinc-800 bg-zinc-900/70 pl-9 font-mono text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:border-zinc-600 focus-visible:ring-zinc-700/50"
+            className="min-h-[96px] resize-y border-zinc-800 bg-zinc-900/70 py-2.5 pl-9 pr-3 font-mono text-sm leading-relaxed text-zinc-100 placeholder:text-zinc-500 focus-visible:border-zinc-600 focus-visible:ring-zinc-700/50"
           />
         </div>
 
-        <Button
-          type="submit"
-          disabled={isRunning}
-          className="h-11 shrink-0 cursor-pointer bg-zinc-100 px-5 text-sm font-medium text-zinc-950 hover:bg-zinc-200 disabled:cursor-not-allowed"
-        >
-          {isRunning ? (
-            <>
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              <span>Generating...</span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="size-4" aria-hidden="true" />
-              <span>Generate Knowledge Base</span>
-            </>
-          )}
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-left text-xs text-zinc-500">
+            Enter one or more URLs separated by new lines, commas, or spaces
+            {parsedCount > 0 ? ` (${parsedCount} detected)` : ""}.
+          </p>
+
+          <Button
+            type="submit"
+            disabled={isRunning}
+            className="h-10 w-full shrink-0 cursor-pointer bg-zinc-100 px-5 text-sm font-medium text-zinc-950 hover:bg-zinc-200 disabled:cursor-not-allowed sm:w-auto"
+          >
+            {isRunning ? (
+              <>
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                <span>Generating...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="size-4" aria-hidden="true" />
+                <span>Generate Knowledge Base</span>
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       {error && (
