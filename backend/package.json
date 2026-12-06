@@ -7,7 +7,8 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "crawl": "tsx src/crawler.ts",
     "ingest": "tsx src/rag/ingest.ts",
-    "test:update": "tsx src/agent/testUpdate.ts"
+    "test:update": "tsx src/agent/testUpdate.ts",
+    "test:mcp": "tsx src/agent/mcpTest.ts"
   },
   "keywords": [],
   "author": "",

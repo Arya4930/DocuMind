@@ -2,7 +2,9 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import * as cheerio from "cheerio";
+import { fileURLToPath } from "node:url";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export interface ProcessedDocument {
     sourceUrl: string;
     title: string;
